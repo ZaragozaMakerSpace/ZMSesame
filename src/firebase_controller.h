@@ -29,19 +29,11 @@ void printError(int code, const String &msg) {
 	Firebase.printf("Error, msg: %s, code: %d\n", msg.c_str(), code);
 }
 
-void sendFirebase(String tag, bool state, bool pushTime = true) {
+void sendFirebase(String tag, bool state) {
 	bool status = Database.set<bool>(client, "/" + tag, state);
-	if (status)
+	if (status) {
 		Serial.println("DATA SENT");
-		String name = Database.push<bool>(client, tag , state);
-		if (client.lastError().code() == 0)
-			Firebase.printf("SENT, status: %s\n", name.c_str());
-	else
+	} else {
 		printError(client.lastError().code(), client.lastError().message());
-
-	if (pushTime) {
-		String name = Database.push<bool>(client, tag + "/timestamp", state);
-		if (client.lastError().code() == 0)
-			Firebase.printf("Timestamp, status: %s\n", name.c_str());
 	}
 }
